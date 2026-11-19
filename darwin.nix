@@ -19,6 +19,13 @@ in
     activationScripts.postActivation.text = ''
       primaryUserId=$(/usr/bin/id -u -- ${primaryUser})
 
+      # Force column view in Finder's special locations, which keep their own view style
+      # instead of following FXPreferredViewStyle. `-dict-add` merges into the existing dict
+      # so Finder's saved window bounds/column widths for those locations are preserved.
+      for key in ComputerViewSettings TrashViewSettings NetworkViewSettings MeetingRoomViewSetting; do
+        ${asPrimaryUser "/usr/bin/defaults write com.apple.finder $key -dict-add CustomViewStyle clmv"}
+      done
+
       # Flush the user's preferences daemon so the freshly written defaults (above, in the
       # `userDefaults` phase) are not served from cache when the UI processes restart.
       ${asPrimaryUser "/usr/bin/killall cfprefsd"} >/dev/null 2>&1 || true
@@ -88,7 +95,7 @@ in
         #   "com.apple.springing.delay" = 0.0;
       };
       finder = {
-        FXPreferredViewStyle = "Nlsv";
+        FXPreferredViewStyle = "clmv";
         _FXShowPosixPathInTitle = true;
         FXEnableExtensionChangeWarning = false;
         AppleShowAllFiles = true;
@@ -109,13 +116,19 @@ in
         #   "com.apple.mouse" = {
         #     scaling = 2.5;
         #   };
-        #   "com.apple.desktopservices" = {
-        #     DSDontWriteNetworkStores = false;
-        #   };
+        # Don't write .DS_Store on network/USB volumes, so per-folder view overrides
+        # never get saved there and those folders always use the default (column) view.
+        "com.apple.desktopservices" = {
+          DSDontWriteNetworkStores = true;
+          DSDontWriteUSBStores = true;
+        };
         #   "com.apple.LaunchServices" = {
         #     LSQuarantine = true;
         #   };
         "com.apple.finder" = {
+          # Column view for search results and Recents too (these ignore FXPreferredViewStyle).
+          FXPreferredSearchViewStyle = "clmv";
+          SearchRecentsSavedViewStyle = "clmv";
           ShowExternalHardDrivesOnDesktop = false;
           ShowRemovableMediaOnDesktop = false;
           WarnOnEmptyTrash = false;
