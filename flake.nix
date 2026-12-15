@@ -42,6 +42,19 @@
           # Necessary for using flakes on this system.
           nix.settings.experimental-features = "nix-command flakes";
           # This is an example of an overelay that allows chaning the binary that gets installed
+          nixpkgs.overlays = [
+            # nixpkgs is still on 0.21.3, which floats Rex windows instead of tiling them
+            # (https://github.com/nikitabobko/AeroSpace/issues/2427). Drop once it catches up.
+            (final: prev: {
+              aerospace = prev.aerospace.overrideAttrs rec {
+                version = "0.22.1-Beta";
+                src = prev.fetchzip {
+                  url = "https://github.com/nikitabobko/AeroSpace/releases/download/v${version}/AeroSpace-v${version}.zip";
+                  hash = "sha256-t41X97NUwa6KChmLSbnJz1TGHBY04s1eXlzJtFuod+U=";
+                };
+              };
+            })
+          ];
 
           environment.systemPackages = with pkgs; [
             fish
@@ -73,9 +86,6 @@
               cleanup = "zap";
             };
 
-            taps = [
-              "glzr-io/tap"
-            ];
             brews = [
               "mole"
               "duck"
@@ -91,8 +101,6 @@
               "finetune"
               "font-sf-pro"
               "ghostty"
-              "glzr-io/tap/glazewm"
-              "glzr-io/tap/zebar"
               "github-copilot-app"
               "iina"
               "jetbrains-toolbox"
@@ -168,7 +176,7 @@
           nixpkgs.hostPlatform = "aarch64-darwin";
         };
 
-      # Shared home-manager module set. Darwin-only modules (glazewm,
+      # Shared home-manager module set. Darwin-only modules (aerospace, sketchybar,
       # the ghostty shell-integration) are skipped on Linux. We gate on the
       # `isDarwin` specialArg rather than `pkgs.stdenv.isDarwin` because the
       # latter forces evaluation of `pkgs` while the module system is still
@@ -191,7 +199,8 @@
           ]
           ++ lib.optionals isDarwin [
             ./modules/terminal/ghostty.nix
-            ./modules/glazewm/glazewm.nix
+            ./modules/aerospace/aerospace.nix
+            ./modules/sketchybar/sketchybar.nix
           ];
         };
 
