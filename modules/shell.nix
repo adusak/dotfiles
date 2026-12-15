@@ -5,7 +5,6 @@
     ./starship.nix
     ./bat.nix
     ./fzf.nix
-    ./zellij/zellij.nix
   ];
 
   programs.zoxide.enable = true;

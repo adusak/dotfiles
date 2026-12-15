@@ -73,15 +73,11 @@
               cleanup = "zap";
             };
 
-            taps = [
-              "glzr-io/tap"
-            ];
             brews = [
               "mole"
               "duck"
             ];
             casks = [
-              "cursor"
               "anytype"
               "boop"
               "cyberduck"
@@ -91,8 +87,6 @@
               "finetune"
               "font-sf-pro"
               "ghostty"
-              "glzr-io/tap/glazewm"
-              "glzr-io/tap/zebar"
               "github-copilot-app"
               "iina"
               "jetbrains-toolbox"
@@ -101,7 +95,6 @@
               "logi-options+"
               "macfuse"
               "marta"
-              "microsoft-teams"
               "netnewswire"
               "numi"
               "omnidisksweeper"
@@ -168,8 +161,8 @@
           nixpkgs.hostPlatform = "aarch64-darwin";
         };
 
-      # Shared home-manager module set. Darwin-only modules (glazewm,
-      # the ghostty shell-integration) are skipped on Linux. We gate on the
+      # Shared home-manager module set. Darwin-only modules (the ghostty
+      # shell-integration) are skipped on Linux. We gate on the
       # `isDarwin` specialArg rather than `pkgs.stdenv.isDarwin` because the
       # latter forces evaluation of `pkgs` while the module system is still
       # resolving `imports`, which causes infinite recursion.
@@ -191,7 +184,6 @@
           ]
           ++ lib.optionals isDarwin [
             ./modules/terminal/ghostty.nix
-            ./modules/glazewm/glazewm.nix
           ];
         };
 

@@ -34,7 +34,6 @@
     clang
     lazyjj
     opencode
-    cursor-cli
     git
   ];
 
