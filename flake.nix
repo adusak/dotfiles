@@ -47,10 +47,10 @@
             # (https://github.com/nikitabobko/AeroSpace/issues/2427). Drop once it catches up.
             (final: prev: {
               aerospace = prev.aerospace.overrideAttrs rec {
-                version = "0.22.1-Beta";
+                version = "0.22.2-Beta";
                 src = prev.fetchzip {
                   url = "https://github.com/nikitabobko/AeroSpace/releases/download/v${version}/AeroSpace-v${version}.zip";
-                  hash = "sha256-t41X97NUwa6KChmLSbnJz1TGHBY04s1eXlzJtFuod+U=";
+                  hash = "sha256-PbgebZC5nGBblF8GXYKSwKXoHVmeGRRuc/ts4+gpLcE=";
                 };
               };
             })
