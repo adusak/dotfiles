@@ -10,6 +10,10 @@
   programs.jujutsu = {
     enable = true;
   };
+  # github cli; also acts as git's credential helper for https github remotes
+  programs.gh = {
+    enable = true;
+  };
   programs.git = {
     enable = true;
     signing.format = "openpgp";
